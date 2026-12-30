@@ -110,8 +110,28 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (rosterTbody && allInterpreters.length === 0) {
                         rosterTbody.innerHTML = '<tr><td colspan="6" class="empty-state-cell">No interpreters on your roster yet. Click <strong>Add Interpreter</strong> to add one.</td></tr>';
                     }
+
+                    // Keep the New Dispatch Request modal roster dropdown in sync
+                    populateRequestRosterDropdown();
                 } catch (error) {
                     console.error("Error fetching interpreters:", error);
+                }
+            };
+
+            const populateRequestRosterDropdown = () => {
+                const reqAssigned = document.getElementById('req-assigned');
+                if (!reqAssigned) return;
+                const previousValue = reqAssigned.value;
+                reqAssigned.innerHTML = '<option value="">Unassigned (Pending)</option>';
+                allInterpreters.forEach(int => {
+                    const opt = document.createElement('option');
+                    opt.value = int.name;
+                    const meta = [int.location, int.certification].filter(Boolean).join(' · ');
+                    opt.textContent = meta ? `${int.name} (${meta})` : int.name;
+                    reqAssigned.appendChild(opt);
+                });
+                if (previousValue && allInterpreters.some(i => i.name === previousValue)) {
+                    reqAssigned.value = previousValue;
                 }
             };
 
@@ -148,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 actionHtml = `<button class="btn-primary btn-save-job" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Save</button>`;
                             } else {
                                 assignedHtml = `<strong>${data.assignedTo}</strong>`;
-                                actionHtml = `<button class="btn-icon"><i class="fa-solid fa-pen"></i></button>`;
+                                actionHtml = `<button type="button" class="btn-icon btn-reassign-job" title="Reassign interpreter"><i class="fa-solid fa-pen"></i></button>`;
                             }
 
                             tr.innerHTML = `
@@ -204,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Expose reload hook for event delegation outside setTimeout
             window.reloadDashboardJobs = loadJobs;
             window.getDashboardJobs = () => allJobs;
+            window.getDashboardInterpreters = () => allInterpreters;
             window.updateDashboardMetrics = updateMetrics;
 
             // Load Applications
@@ -464,6 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (btnNewRequest && newRequestOverlay) {
                 btnNewRequest.addEventListener('click', () => {
+                    populateRequestRosterDropdown();
                     newRequestOverlay.classList.remove('hidden');
                 });
             }
@@ -482,6 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     submitBtn.textContent = 'Saving...';
                     submitBtn.disabled = true;
 
+                    const selectedInterpreter = (document.getElementById('req-assigned')?.value || '').trim();
                     const newJob = {
                         facilityName: document.getElementById('req-facility').value.trim(),
                         contactName: document.getElementById('req-contact').value.trim(),
@@ -489,7 +512,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         date: document.getElementById('req-date').value,
                         time: document.getElementById('req-time').value,
                         sector: document.getElementById('req-sector').value,
-                        status: 'Pending',
+                        status: selectedInterpreter ? 'Dispatched' : 'Pending',
+                        assignedTo: selectedInterpreter || '',
                         billedHours: 0,
                         hourlyRate: 50,
                         createdAt: new Date().toISOString()
@@ -683,7 +707,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             cell.innerHTML = `<strong>${selectedName}</strong>`;
                             
                             const btnContainer = e.target.parentElement;
-                            btnContainer.innerHTML = '<button class="btn-icon"><i class="fa-solid fa-pen"></i></button>';
+                            btnContainer.innerHTML = '<button type="button" class="btn-icon btn-reassign-job" title="Reassign interpreter"><i class="fa-solid fa-pen"></i></button>';
                             
                             // Refresh schedule, bookkeeping, and metrics from Firestore
                             if (typeof window.reloadDashboardJobs === 'function') {
@@ -697,6 +721,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     alert("Please select a contractor before saving.");
                 }
+            }
+
+            // Reassign already-dispatched job from roster dropdown
+            const reassignBtn = e.target.closest('.btn-reassign-job');
+            if (reassignBtn) {
+                const row = reassignBtn.closest('tr');
+                const currentName = row.children[4]?.textContent?.trim() || '';
+                const interpreters = typeof window.getDashboardInterpreters === 'function' ? window.getDashboardInterpreters() : [];
+
+                const select = document.createElement('select');
+                select.className = 'assign-dropdown';
+                select.style.width = '100%';
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = 'Assign Contractor...';
+                defaultOpt.disabled = true;
+                select.appendChild(defaultOpt);
+
+                interpreters.forEach(int => {
+                    const opt = document.createElement('option');
+                    opt.value = int.name;
+                    opt.textContent = int.name;
+                    if (int.name === currentName) opt.selected = true;
+                    select.appendChild(opt);
+                });
+
+                row.children[4].innerHTML = '';
+                row.children[4].appendChild(select);
+                row.children[5].innerHTML = '<button class="btn-primary btn-save-job" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Save</button>';
             }
         });
     }

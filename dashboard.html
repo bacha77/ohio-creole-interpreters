@@ -117,14 +117,22 @@
                         <input type="time" id="req-time" class="form-control" required>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label for="req-sector">Sector</label>
-                    <select id="req-sector" class="form-control" required>
-                        <option value="medical">Medical / Healthcare</option>
-                        <option value="legal">Legal / Court</option>
-                        <option value="education">Education / Social Services</option>
-                        <option value="other">Other</option>
-                    </select>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label for="req-sector">Sector</label>
+                        <select id="req-sector" class="form-control" required>
+                            <option value="medical">Medical / Healthcare</option>
+                            <option value="legal">Legal / Court</option>
+                            <option value="education">Education / Social Services</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="req-assigned">Assign Interpreter</label>
+                        <select id="req-assigned" class="form-control">
+                            <option value="">Unassigned (Pending)</option>
+                        </select>
+                    </div>
                 </div>
                 <button type="submit" class="btn-primary" style="width: 100%; padding: 13px; margin-top: 6px;">Create Request</button>
             </form>
@@ -468,6 +476,6 @@
     </div>
 
     <script type="module" src="firebase.js?v=2"></script>
-    <script src="admin.js?v=7"></script>
+    <script src="admin.js?v=8"></script>
 </body>
 </html>
