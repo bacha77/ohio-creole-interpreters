@@ -40,12 +40,13 @@
     <div id="add-interpreter-overlay" class="login-overlay hidden">
         <div class="login-modal" style="max-width: 480px;">
             <div class="panel-header" style="margin-bottom: 18px;">
-                <h2 style="text-align: left; margin: 0;">Add New Interpreter</h2>
+                <h2 id="interpreter-modal-title" style="text-align: left; margin: 0;">Add New Interpreter</h2>
                 <button type="button" class="btn-icon" id="close-interpreter-modal" aria-label="Close modal">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <form id="add-interpreter-form">
+                <input type="hidden" id="int-edit-id" value="">
                 <div class="form-group">
                     <label for="int-name">Full Name</label>
                     <input type="text" id="int-name" class="form-control" placeholder="e.g., Jean Baptiste" required>
@@ -58,16 +59,26 @@
                     <label for="int-location">Location (City, State)</label>
                     <input type="text" id="int-location" class="form-control" placeholder="Columbus, OH" required>
                 </div>
-                <div class="form-group">
-                    <label for="int-cert">Certification / Tier</label>
-                    <select id="int-cert" class="form-control">
-                        <option value="Court Certified">Court Certified</option>
-                        <option value="Medical (CCHI)">Medical (CCHI)</option>
-                        <option value="Fluent (Tested)">Fluent (Tested)</option>
-                        <option value="Fluent (In Training)">Fluent (In Training)</option>
-                    </select>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label for="int-cert">Certification / Tier</label>
+                        <select id="int-cert" class="form-control">
+                            <option value="Court Certified">Court Certified</option>
+                            <option value="Medical (CCHI)">Medical (CCHI)</option>
+                            <option value="Fluent (Tested)">Fluent (Tested)</option>
+                            <option value="Fluent (In Training)">Fluent (In Training)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="int-status">Status</label>
+                        <select id="int-status" class="form-control">
+                            <option value="Active">Active</option>
+                            <option value="Onboarding">Onboarding</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
                 </div>
-                <button type="submit" class="btn-primary" style="width: 100%; padding: 13px; margin-top: 6px;">Save Interpreter</button>
+                <button type="submit" id="int-submit-btn" class="btn-primary" style="width: 100%; padding: 13px; margin-top: 6px;">Save Interpreter</button>
             </form>
         </div>
     </div>
@@ -139,6 +150,9 @@
                 </a>
                 <a href="#" class="nav-item" data-target="roster-view">
                     <i class="fa-solid fa-users"></i> Interpreter Roster
+                </a>
+                <a href="#" class="nav-item" data-target="applications-view">
+                    <i class="fa-solid fa-user-check"></i> Applications
                 </a>
                 <a href="#" class="nav-item" data-target="bookkeeping-view">
                     <i class="fa-solid fa-file-invoice-dollar"></i> Bookkeeping (1099)
@@ -258,6 +272,40 @@
                                 </tr>
                             </thead>
                             <tbody id="roster-tbody">
+                                <!-- Populated dynamically by Firebase -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Applications View -->
+            <section id="applications-view" class="view-section">
+                <div class="page-title-row">
+                    <h1>Contractor Applications</h1>
+                    <p>Review interpreters who applied via the careers page and approve them straight into your roster.</p>
+                </div>
+
+                <div class="data-panel">
+                    <div class="panel-header">
+                        <h2>Incoming Applicants</h2>
+                        <button type="button" id="btn-refresh-applications" class="btn-icon" title="Refresh applications">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Applicant</th>
+                                    <th>City</th>
+                                    <th>Certification</th>
+                                    <th>Resume / Link</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applications-tbody">
                                 <!-- Populated dynamically by Firebase -->
                             </tbody>
                         </table>
@@ -419,7 +467,7 @@
         </main>
     </div>
 
-    <script type="module" src="firebase.js"></script>
-    <script src="admin.js?v=6"></script>
+    <script type="module" src="firebase.js?v=2"></script>
+    <script src="admin.js?v=7"></script>
 </body>
 </html>

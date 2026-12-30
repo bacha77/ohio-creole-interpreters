@@ -45,10 +45,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // -- FIRESTORE DATABASE LOGIC --
-            const { db, collection, addDoc, getDocs, updateDoc, doc } = window.firebaseDb;
+            const { db, collection, addDoc, getDocs, updateDoc, deleteDoc, doc } = window.firebaseDb;
 
             let allInterpreters = [];
             let allJobs = [];
+            let allApplications = [];
+
+            const certLabelMap = {
+                medical_cchi: 'Medical (CCHI)',
+                legal_court: 'Court Certified',
+                bridging_the_gap: 'Fluent (Tested)',
+                uncertified_fluent: 'Fluent (In Training)'
+            };
 
             const updateMetrics = () => {
                 const totalEl = document.getElementById('metric-jobs-total');
@@ -80,19 +88,28 @@ document.addEventListener('DOMContentLoaded', () => {
                         
                         if (rosterTbody) {
                             const tr = document.createElement('tr');
-                            let statusClass = data.status === 'Active' ? 'badge-success' : 'badge-warning';
+                            tr.dataset.id = docSnap.id;
+                            let statusClass = data.status === 'Active' ? 'badge-success' : (data.status === 'Inactive' ? 'badge-danger' : 'badge-warning');
 
                             tr.innerHTML = `
-                                <td>${data.name}</td>
+                                <td><strong>${data.name}</strong></td>
                                 <td>${data.phone}</td>
                                 <td>${data.location}</td>
                                 <td>${data.certification}</td>
                                 <td><span class="${statusClass}">${data.status || 'Active'}</span></td>
-                                <td><button class="btn-icon"><i class="fa-solid fa-ellipsis-vertical"></i></button></td>
+                                <td>
+                                    <div class="action-group">
+                                        <button type="button" class="btn-icon btn-edit-interpreter" title="Edit interpreter"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="btn-icon danger btn-delete-interpreter" title="Delete interpreter"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
+                                </td>
                             `;
                             rosterTbody.appendChild(tr);
                         }
                     });
+                    if (rosterTbody && allInterpreters.length === 0) {
+                        rosterTbody.innerHTML = '<tr><td colspan="6" class="empty-state-cell">No interpreters on your roster yet. Click <strong>Add Interpreter</strong> to add one.</td></tr>';
+                    }
                 } catch (error) {
                     console.error("Error fetching interpreters:", error);
                 }
@@ -189,19 +206,102 @@ document.addEventListener('DOMContentLoaded', () => {
             window.getDashboardJobs = () => allJobs;
             window.updateDashboardMetrics = updateMetrics;
 
+            // Load Applications
+            const loadApplications = async () => {
+                const appsTbody = document.getElementById('applications-tbody');
+                if (!appsTbody) return;
+
+                try {
+                    const querySnapshot = await getDocs(collection(db, "applications"));
+                    allApplications = [];
+                    appsTbody.innerHTML = '';
+
+                    querySnapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        allApplications.push({ id: docSnap.id, ...data });
+                    });
+
+                    if (allApplications.length === 0) {
+                        appsTbody.innerHTML = '<tr><td colspan="6" class="empty-state-cell">No applications submitted yet. Applicants from <strong>careers.html</strong> will appear here.</td></tr>';
+                        return;
+                    }
+
+                    // Sort newest first
+                    allApplications.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+                    allApplications.forEach((app) => {
+                        const tr = document.createElement('tr');
+                        tr.dataset.id = app.id;
+                        const certLabel = certLabelMap[app.certification] || app.certification || 'Not specified';
+                        const status = app.status || 'Pending Review';
+                        const statusClass = status === 'Approved' ? 'badge-success' : (status === 'Declined' ? 'badge-danger' : 'badge-warning');
+                        const linkHtml = app.linkedin
+                            ? `<a href="${app.linkedin}" target="_blank" rel="noopener" style="color: var(--terracotta); font-weight: 600; text-decoration: none;">View Link <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem;"></i></a>`
+                            : '<span style="color: var(--ink-300);">—</span>';
+
+                        let actionHtml = '';
+                        if (status === 'Pending Review') {
+                            actionHtml = `
+                                <div class="action-group">
+                                    <button type="button" class="btn-primary btn-sm btn-approve-app">Approve</button>
+                                    <button type="button" class="btn-secondary-sm btn-decline-app">Decline</button>
+                                    <button type="button" class="btn-icon danger btn-delete-app" title="Delete application"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            `;
+                        } else {
+                            actionHtml = `
+                                <div class="action-group">
+                                    <button type="button" class="btn-icon danger btn-delete-app" title="Delete application"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            `;
+                        }
+
+                        tr.innerHTML = `
+                            <td><strong>${app.fullName || 'Unnamed'}</strong><br><span style="color: var(--ink-500); font-size: 0.82rem;">${app.email || ''}${app.phone ? ' · ' + app.phone : ''}</span></td>
+                            <td>${app.city || '—'}</td>
+                            <td>${certLabel}</td>
+                            <td>${linkHtml}</td>
+                            <td><span class="${statusClass}">${status}</span></td>
+                            <td>${actionHtml}</td>
+                        `;
+                        appsTbody.appendChild(tr);
+                    });
+                } catch (error) {
+                    console.error("Error fetching applications:", error);
+                    appsTbody.innerHTML = '<tr><td colspan="6" class="empty-state-cell">Unable to load applications. Check Firestore rules.</td></tr>';
+                }
+            };
+
             // Call load immediately if on dashboard
             loadInterpreters().then(loadJobs);
+            loadApplications();
 
-            // Handle Add Interpreter Modal
+            const btnRefreshApps = document.getElementById('btn-refresh-applications');
+            if (btnRefreshApps) {
+                btnRefreshApps.addEventListener('click', () => loadApplications());
+            }
+
+            // Handle Add / Edit Interpreter Modal
             const btnAddInterpreter = document.getElementById('btn-add-interpreter');
             const addInterpreterOverlay = document.getElementById('add-interpreter-overlay');
             const closeInterpreterModal = document.getElementById('close-interpreter-modal');
             const addInterpreterForm = document.getElementById('add-interpreter-form');
+            const interpreterModalTitle = document.getElementById('interpreter-modal-title');
+            const intEditIdInput = document.getElementById('int-edit-id');
+            const intStatusInput = document.getElementById('int-status');
+            const intSubmitBtn = document.getElementById('int-submit-btn');
+
+            const openAddInterpreterModal = () => {
+                if (addInterpreterForm) addInterpreterForm.reset();
+                if (intEditIdInput) intEditIdInput.value = '';
+                if (intStatusInput) intStatusInput.value = 'Active';
+                if (interpreterModalTitle) interpreterModalTitle.textContent = 'Add New Interpreter';
+                if (intSubmitBtn) intSubmitBtn.textContent = 'Save Interpreter';
+                if (addInterpreterOverlay) addInterpreterOverlay.classList.remove('hidden');
+            };
 
             if (btnAddInterpreter) {
-                btnAddInterpreter.addEventListener('click', () => {
-                    addInterpreterOverlay.classList.remove('hidden');
-                });
+                btnAddInterpreter.addEventListener('click', openAddInterpreterModal);
             }
 
             if (closeInterpreterModal) {
@@ -210,17 +310,118 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
+            // Roster Edit & Delete delegation
+            const rosterTbodyEl = document.getElementById('roster-tbody');
+            if (rosterTbodyEl) {
+                rosterTbodyEl.addEventListener('click', async (e) => {
+                    const editBtn = e.target.closest('.btn-edit-interpreter');
+                    const deleteBtn = e.target.closest('.btn-delete-interpreter');
+                    const row = e.target.closest('tr');
+                    const id = row?.dataset.id;
+                    if (!id) return;
+
+                    if (editBtn) {
+                        const interp = allInterpreters.find(i => i.id === id);
+                        if (!interp) return;
+                        if (intEditIdInput) intEditIdInput.value = interp.id;
+                        document.getElementById('int-name').value = interp.name || '';
+                        document.getElementById('int-phone').value = interp.phone || '';
+                        document.getElementById('int-location').value = interp.location || '';
+                        document.getElementById('int-cert').value = interp.certification || 'Fluent (In Training)';
+                        if (intStatusInput) intStatusInput.value = interp.status || 'Active';
+                        if (interpreterModalTitle) interpreterModalTitle.textContent = 'Edit Interpreter';
+                        if (intSubmitBtn) intSubmitBtn.textContent = 'Update Interpreter';
+                        addInterpreterOverlay.classList.remove('hidden');
+                    }
+
+                    if (deleteBtn) {
+                        const interp = allInterpreters.find(i => i.id === id);
+                        const name = interp?.name || 'this interpreter';
+                        if (!confirm(`Remove ${name} from your interpreter roster?`)) return;
+                        try {
+                            await deleteDoc(doc(db, "interpreters", id));
+                            await loadInterpreters();
+                        } catch (error) {
+                            console.error("Error deleting interpreter:", error);
+                            alert(`Failed to delete interpreter: ${error.message || 'Check Firestore rules.'}`);
+                        }
+                    }
+                });
+            }
+
+            // Applications Approve / Decline / Delete delegation
+            const appsTbodyEl = document.getElementById('applications-tbody');
+            if (appsTbodyEl) {
+                appsTbodyEl.addEventListener('click', async (e) => {
+                    const approveBtn = e.target.closest('.btn-approve-app');
+                    const declineBtn = e.target.closest('.btn-decline-app');
+                    const deleteBtn = e.target.closest('.btn-delete-app');
+                    const row = e.target.closest('tr');
+                    const id = row?.dataset.id;
+                    if (!id) return;
+
+                    const app = allApplications.find(a => a.id === id);
+                    if (!app) return;
+
+                    if (approveBtn) {
+                        approveBtn.disabled = true;
+                        approveBtn.textContent = 'Approving...';
+                        try {
+                            await addDoc(collection(db, "interpreters"), {
+                                name: app.fullName || 'Unnamed',
+                                phone: app.phone || '',
+                                email: app.email || '',
+                                location: app.city || '',
+                                certification: certLabelMap[app.certification] || app.certification || 'Fluent (In Training)',
+                                status: 'Onboarding',
+                                createdAt: new Date().toISOString()
+                            });
+                            await updateDoc(doc(db, "applications", id), { status: 'Approved' });
+                            await Promise.all([loadInterpreters(), loadApplications()]);
+                        } catch (error) {
+                            console.error("Error approving application:", error);
+                            alert(`Failed to approve applicant: ${error.message || 'Check Firestore rules.'}`);
+                            approveBtn.disabled = false;
+                            approveBtn.textContent = 'Approve';
+                        }
+                    }
+
+                    if (declineBtn) {
+                        declineBtn.disabled = true;
+                        try {
+                            await updateDoc(doc(db, "applications", id), { status: 'Declined' });
+                            await loadApplications();
+                        } catch (error) {
+                            console.error("Error declining application:", error);
+                            alert(`Failed to decline applicant: ${error.message || 'Check Firestore rules.'}`);
+                            declineBtn.disabled = false;
+                        }
+                    }
+
+                    if (deleteBtn) {
+                        if (!confirm(`Delete the application from ${app.fullName || 'this applicant'}?`)) return;
+                        try {
+                            await deleteDoc(doc(db, "applications", id));
+                            await loadApplications();
+                        } catch (error) {
+                            console.error("Error deleting application:", error);
+                            alert(`Failed to delete application: ${error.message || 'Check Firestore rules.'}`);
+                        }
+                    }
+                });
+            }
+
             if (addInterpreterForm) {
                 addInterpreterForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     
-                    const newInterpreter = {
-                        name: document.getElementById('int-name').value,
-                        phone: document.getElementById('int-phone').value,
-                        location: document.getElementById('int-location').value,
+                    const editId = intEditIdInput ? intEditIdInput.value.trim() : '';
+                    const payload = {
+                        name: document.getElementById('int-name').value.trim(),
+                        phone: document.getElementById('int-phone').value.trim(),
+                        location: document.getElementById('int-location').value.trim(),
                         certification: document.getElementById('int-cert').value,
-                        status: 'Active',
-                        createdAt: new Date().toISOString()
+                        status: intStatusInput ? intStatusInput.value : 'Active'
                     };
 
                     const submitBtn = addInterpreterForm.querySelector('button[type="submit"]');
@@ -229,19 +430,25 @@ document.addEventListener('DOMContentLoaded', () => {
                         submitBtn.textContent = 'Saving...';
                         submitBtn.disabled = true;
                         
-                        // Write to Firestore
-                        await addDoc(collection(db, "interpreters"), newInterpreter);
+                        if (editId) {
+                            await updateDoc(doc(db, "interpreters", editId), payload);
+                        } else {
+                            payload.createdAt = new Date().toISOString();
+                            await addDoc(collection(db, "interpreters"), payload);
+                        }
                         
                         // Reset and close modal
                         addInterpreterForm.reset();
+                        if (intEditIdInput) intEditIdInput.value = '';
                         addInterpreterOverlay.classList.add('hidden');
                         
-                        // Reload the table
+                        // Reload roster and schedule dropdowns
                         await loadInterpreters();
+                        await loadJobs();
                     } catch (error) {
-                        console.error("Error adding interpreter:", error);
+                        console.error("Error saving interpreter:", error);
                         const detail = error.code ? ` (${error.code})` : '';
-                        alert(`Failed to add interpreter to database${detail}: ${error.message || 'Check Firestore rules.'}`);
+                        alert(`Failed to save interpreter to database${detail}: ${error.message || 'Check Firestore rules.'}`);
                     } finally {
                         submitBtn.textContent = originalText;
                         submitBtn.disabled = false;

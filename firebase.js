@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBGB18yaPV0mLp_F7IpIF39anH955DltdY",
@@ -37,4 +37,4 @@ export const logoutUser = async () => {
 
 // Expose to global window so admin.js can use it without being a module
 window.firebaseAuth = { auth, loginUser, logoutUser, onAuthStateChanged };
-window.firebaseDb = { db, collection, addDoc, getDocs, updateDoc, doc };
+window.firebaseDb = { db, collection, addDoc, getDocs, updateDoc, deleteDoc, doc };
