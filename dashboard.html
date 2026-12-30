@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Ohio Creole Interpreters</title>
     <link rel="icon" type="image/jpeg" href="images/logo.jpg">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="admin.css">
 </head>
@@ -14,67 +16,76 @@
     <div id="login-overlay" class="login-overlay">
         <div class="login-modal">
             <div class="login-logo">
-                <i class="fa-solid fa-earth-americas" style="margin-right: 10px;"></i>
-                OCI Admin
+                <img src="images/logo.jpg" alt="Ohio Creole Interpreters">
+                <span>OCI Admin</span>
             </div>
-            <h2>Secure Login</h2>
+            <h2>Welcome back</h2>
+            <p class="login-subtitle">Sign in to manage dispatch, roster, and payroll.</p>
             <form id="login-form">
                 <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="login-email" class="form-control" required style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 0.25rem;">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="admin@ohiocreoleinterpreters.com" required>
                 </div>
-                <div class="form-group" style="margin-top: 1rem;">
-                    <label>Password</label>
-                    <input type="password" id="login-password" class="form-control" required style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 0.25rem;">
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required>
                 </div>
-                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem; justify-content: center;">Sign In</button>
-                <p id="login-error" style="display: none; color: #dc3545; margin-top: 1rem; font-size: 0.9rem; text-align: center;"></p>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 8px; padding: 13px;">Sign In <i class="fa-solid fa-arrow-right"></i></button>
+                <p id="login-error" class="login-error"></p>
             </form>
         </div>
     </div>
 
     <!-- Add Interpreter Modal -->
     <div id="add-interpreter-overlay" class="login-overlay hidden">
-        <div class="login-modal" style="max-width: 500px;">
-            <div class="panel-header" style="margin-bottom: 1rem;">
-                <h2 style="margin: 0;">Add New Interpreter</h2>
-                <button type="button" class="btn-icon" id="close-interpreter-modal"><i class="fa-solid fa-xmark"></i></button>
+        <div class="login-modal" style="max-width: 480px;">
+            <div class="panel-header" style="margin-bottom: 18px;">
+                <h2 style="text-align: left; margin: 0;">Add New Interpreter</h2>
+                <button type="button" class="btn-icon" id="close-interpreter-modal" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
             <form id="add-interpreter-form">
                 <div class="form-group">
-                    <label>Full Name</label>
-                    <input type="text" id="int-name" class="form-control" required style="width: 100%; padding: 0.5rem; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 1rem; margin-top: 0.25rem;">
+                    <label for="int-name">Full Name</label>
+                    <input type="text" id="int-name" class="form-control" placeholder="e.g., Jean Baptiste" required>
                 </div>
                 <div class="form-group">
-                    <label>Phone Number</label>
-                    <input type="tel" id="int-phone" class="form-control" required style="width: 100%; padding: 0.5rem; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 1rem; margin-top: 0.25rem;">
+                    <label for="int-phone">Phone Number</label>
+                    <input type="tel" id="int-phone" class="form-control" placeholder="(614) 555-0100" required>
                 </div>
                 <div class="form-group">
-                    <label>Location (City, State)</label>
-                    <input type="text" id="int-location" class="form-control" required style="width: 100%; padding: 0.5rem; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 1rem; margin-top: 0.25rem;">
+                    <label for="int-location">Location (City, State)</label>
+                    <input type="text" id="int-location" class="form-control" placeholder="Columbus, OH" required>
                 </div>
                 <div class="form-group">
-                    <label>Certification/Tier</label>
-                    <select id="int-cert" class="form-control" style="width: 100%; padding: 0.5rem; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 1.5rem; margin-top: 0.25rem;">
+                    <label for="int-cert">Certification / Tier</label>
+                    <select id="int-cert" class="form-control">
                         <option value="Court Certified">Court Certified</option>
                         <option value="Medical (CCHI)">Medical (CCHI)</option>
                         <option value="Fluent (Tested)">Fluent (Tested)</option>
                         <option value="Fluent (In Training)">Fluent (In Training)</option>
                     </select>
                 </div>
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Save Interpreter</button>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 13px; margin-top: 6px;">Save Interpreter</button>
             </form>
         </div>
     </div>
 
-    <div class="dashboard-container">
+    <!-- Dashboard Shell -->
+    <div class="dashboard-container" id="dashboard-container" style="display: none;">
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
                 <img src="images/logo.jpg" alt="Logo" class="admin-logo">
-                <h2>OCI Admin</h2>
+                <div class="sidebar-brand-text">
+                    <h2>Ohio Creole</h2>
+                    <span class="sidebar-brand-sub">Admin Portal</span>
+                </div>
             </div>
+
             <nav class="sidebar-nav">
+                <div class="nav-section-label">Operations</div>
                 <a href="#" class="nav-item active" data-target="schedule-view">
                     <i class="fa-solid fa-calendar-day"></i> Daily Schedule
                 </a>
@@ -84,21 +95,24 @@
                 <a href="#" class="nav-item" data-target="bookkeeping-view">
                     <i class="fa-solid fa-file-invoice-dollar"></i> Bookkeeping (1099)
                 </a>
+
+                <div class="nav-section-label">Growth</div>
                 <a href="#" class="nav-item" data-target="outreach-view">
                     <i class="fa-solid fa-envelope-open-text"></i> Outreach Strategy
                 </a>
                 <a href="#" class="nav-item" data-target="settings-view">
                     <i class="fa-solid fa-gear"></i> Settings
                 </a>
-                <li class="nav-item">
-                    <a href="index.html" style="color: inherit; text-decoration: none;">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Back to Site
-                    </a>
-                </li>
-                <li class="nav-item" id="btn-logout" style="margin-top: 2rem; color: #dc3545; cursor: pointer;">
-                    <i class="fa-solid fa-power-off"></i> Sign Out
-                </li>
             </nav>
+
+            <div class="sidebar-footer">
+                <a href="index.html" class="nav-item">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Back to Site
+                </a>
+                <button type="button" class="nav-item logout-item" id="btn-logout">
+                    <i class="fa-solid fa-power-off"></i> Sign Out
+                </button>
+            </div>
         </aside>
 
         <!-- Main Content -->
@@ -108,14 +122,22 @@
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input type="text" placeholder="Search interpreters, jobs, hospitals...">
                 </div>
-                <div class="user-profile">
-                    <span>Admin</span>
-                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                <div class="header-right">
+                    <span class="live-pill"><span class="live-dot"></span> Firestore Connected</span>
+                    <div class="user-profile">
+                        <span>Admin</span>
+                        <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                    </div>
                 </div>
             </header>
 
             <!-- Daily Schedule View -->
             <section id="schedule-view" class="view-section active">
+                <div class="page-title-row">
+                    <h1>Daily Dispatch Schedule</h1>
+                    <p>Assign contractors and track active Haitian Creole appointments across Ohio.</p>
+                </div>
+
                 <div class="metrics-grid">
                     <div class="metric-card">
                         <div class="metric-icon"><i class="fa-solid fa-calendar-check"></i></div>
@@ -142,86 +164,70 @@
 
                 <div class="data-panel">
                     <div class="panel-header">
-                        <h2>Daily Dispatch Schedule</h2>
+                        <h2>Appointments</h2>
                         <button class="btn-primary"><i class="fa-solid fa-plus"></i> New Request</button>
                     </div>
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Time / Hours</th>
-                                <th>Facility & Address</th>
-                                <th>Type</th>
-                                <th>Status</th>
-                                <th>Assigned Contractor</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <strong>09:00 AM - 11:00 AM</strong><br>
-                                    <span style="color:var(--text-muted); font-size:0.8rem;">(2.0 Hours)</span>
-                                </td>
-                                <td>OhioHealth Riverside<br><span style="color:var(--text-muted); font-size:0.8rem;">3535 Olentangy River Rd</span></td>
-                                <td>Medical</td>
-                                <td><span class="status badge-warning">Pending</span></td>
-                                <td>
-                                    <select class="assign-dropdown" style="width:100%;">
-                                        <option value="" disabled selected>Assign Contractor...</option>
-                                        <option value="1">Jean B.</option>
-                                        <option value="2">Marie F.</option>
-                                        <option value="3">Pierre D.</option>
-                                    </select>
-                                </td>
-                                <td><button class="btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Save</button></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <strong>11:30 AM - 12:30 PM</strong><br>
-                                    <span style="color:var(--text-muted); font-size:0.8rem;">(1.0 Hour - 2Hr Min Applies)</span>
-                                </td>
-                                <td>Franklin County Court<br><span style="color:var(--text-muted); font-size:0.8rem;">373 S High St</span></td>
-                                <td>Legal</td>
-                                <td><span class="status badge-success">Dispatched</span></td>
-                                <td><strong>Pierre D.</strong></td>
-                                <td><button class="btn-icon"><i class="fa-solid fa-pen"></i></button></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Time / Date</th>
+                                    <th>Facility &amp; Contact</th>
+                                    <th>Sector</th>
+                                    <th>Status</th>
+                                    <th>Assigned Contractor</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schedule-tbody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
             <!-- Roster View -->
             <section id="roster-view" class="view-section">
+                <div class="page-title-row">
+                    <h1>Interpreter Roster</h1>
+                    <p>Manage vetted contractors, contact details, locations, and credentials.</p>
+                </div>
+
                 <div class="data-panel">
                     <div class="panel-header">
-                        <h2>Interpreter Roster</h2>
+                        <h2>Active Contractors</h2>
                         <button id="btn-add-interpreter" class="btn-primary"><i class="fa-solid fa-user-plus"></i> Add Interpreter</button>
                     </div>
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Phone</th>
-                                <th>Location</th>
-                                <th>Certification</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="roster-tbody">
-                            <!-- Populated dynamically by Firebase -->
-                        </tbody>
-                    </table>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Location</th>
+                                    <th>Certification</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roster-tbody">
+                                <!-- Populated dynamically by Firebase -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
-            
+
             <!-- Bookkeeping View -->
             <section id="bookkeeping-view" class="view-section">
+                <div class="page-title-row">
+                    <h1>1099 Payroll &amp; Bookkeeping</h1>
+                    <p>Adjust billed hours, hourly rates, and payout statuses for dispatched jobs.</p>
+                </div>
+
                 <div class="data-panel">
                     <div class="panel-header">
-                        <h2>1099 Contractor Payroll & Bookkeeping</h2>
-                        <div style="display:flex; gap:1rem;">
+                        <h2>Contractor Payouts</h2>
+                        <div class="panel-actions">
                             <select class="assign-dropdown">
                                 <option>Current Week</option>
                                 <option>Last Week</option>
@@ -230,89 +236,39 @@
                             <button class="btn-primary"><i class="fa-solid fa-download"></i> Export Payroll</button>
                         </div>
                     </div>
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Contractor Name</th>
-                                <th>Jobs Completed</th>
-                                <th>Total Hours</th>
-                                <th>Agreed Hourly Rate</th>
-                                <th>Total Payout Due</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Pierre D.</strong><br><span style="color:var(--text-muted); font-size:0.8rem;">Court Certified</span></td>
-                                <td>4</td>
-                                <td><input type="number" step="0.5" class="assign-dropdown" style="width: 70px;" value="9.5"> <span style="color:var(--text-muted); font-size:0.7rem;">(incl. min)</span></td>
-                                <td>
-                                    <select class="assign-dropdown" style="width:100px;">
-                                        <option value="30">$30 / hr</option>
-                                        <option value="35">$35 / hr</option>
-                                        <option value="40">$40 / hr</option>
-                                        <option value="45">$45 / hr</option>
-                                        <option value="50" selected>$50 / hr</option>
-                                        <option value="55">$55 / hr</option>
-                                        <option value="60">$60 / hr</option>
-                                        <option value="65">$65 / hr</option>
-                                        <option value="70">$70 / hr</option>
-                                        <option value="75">$75 / hr</option>
-                                        <option value="80">$80 / hr</option>
-                                        <option value="85">$85 / hr</option>
-                                        <option value="90">$90 / hr</option>
-                                        <option value="95">$95 / hr</option>
-                                        <option value="100">$100 / hr</option>
-                                        <option value="150">$150 / hr</option>
-                                    </select>
-                                </td>
-                                <td><strong style="color:var(--success); font-size:1.1rem;">$475.00</strong></td>
-                                <td><span class="status badge-warning">Unpaid</span></td>
-                                <td><button class="btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Mark Paid</button></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Jean B.</strong><br><span style="color:var(--text-muted); font-size:0.8rem;">Medical (CCHI)</span></td>
-                                <td>6</td>
-                                <td><input type="number" step="0.5" class="assign-dropdown" style="width: 70px;" value="14.0"></td>
-                                <td>
-                                    <select class="assign-dropdown" style="width:100px;">
-                                        <option value="30">$30 / hr</option>
-                                        <option value="35">$35 / hr</option>
-                                        <option value="40" selected>$40 / hr</option>
-                                        <option value="45">$45 / hr</option>
-                                        <option value="50">$50 / hr</option>
-                                        <option value="55">$55 / hr</option>
-                                        <option value="60">$60 / hr</option>
-                                        <option value="65">$65 / hr</option>
-                                        <option value="70">$70 / hr</option>
-                                        <option value="75">$75 / hr</option>
-                                        <option value="80">$80 / hr</option>
-                                        <option value="85">$85 / hr</option>
-                                        <option value="90">$90 / hr</option>
-                                        <option value="95">$95 / hr</option>
-                                        <option value="100">$100 / hr</option>
-                                        <option value="150">$150 / hr</option>
-                                    </select>
-                                </td>
-                                <td><strong style="color:var(--success); font-size:1.1rem;">$560.00</strong></td>
-                                <td><span class="status badge-success">Paid</span></td>
-                                <td><button class="btn-icon"><i class="fa-solid fa-file-invoice"></i></button></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Contractor Name</th>
+                                    <th>Jobs</th>
+                                    <th>Total Hours</th>
+                                    <th>Hourly Rate</th>
+                                    <th>Payout Due</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookkeeping-tbody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
-            
+
             <!-- Outreach View -->
             <section id="outreach-view" class="view-section">
-                <div class="data-panel" style="margin-bottom: 2rem;">
+                <div class="page-title-row">
+                    <h1>Outreach Strategy</h1>
+                    <p>Ready-to-send email templates targeting high-value Ohio partners and agencies.</p>
+                </div>
+
+                <div class="data-panel">
                     <div class="panel-header">
                         <h2>1. Subcontracting for Mega-Agencies</h2>
                         <button class="btn-primary" onclick="window.open('https://hunter.io', '_blank')"><i class="fa-solid fa-magnifying-glass"></i> Find Emails</button>
                     </div>
-                    <p style="margin-bottom: 1rem; color: var(--text-muted);">Target: "Vendor Management Director" or "Interpreter Recruiter" at Propio, Cyracom, etc.</p>
-                    <div style="background: var(--bg-color); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--accent-color); line-height: 1.6;">
+                    <p class="outreach-meta">Target: "Vendor Management Director" or "Interpreter Recruiter" at Propio, Cyracom, etc.</p>
+                    <div class="outreach-template">
                         <strong>Subject:</strong> Local Haitian Creole coverage in Ohio (In-person)<br><br>
                         Hi [Name],<br><br>
                         I know mega-agencies often struggle to fulfill in-person Haitian Creole requests in the Midwest as the population surges.<br><br>
@@ -330,8 +286,8 @@
                         <h2>2. Direct to Medical Facilities</h2>
                         <button class="btn-primary" onclick="window.open('https://apollo.io', '_blank')"><i class="fa-solid fa-magnifying-glass"></i> Apollo Search</button>
                     </div>
-                    <p style="margin-bottom: 1rem; color: var(--text-muted);">Target: "Director of Language Services" or "Patient Experience" at OhioHealth, Mercy Health, etc.</p>
-                    <div style="background: var(--bg-color); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--accent-color); line-height: 1.6;">
+                    <p class="outreach-meta">Target: "Director of Language Services" or "Patient Experience" at OhioHealth, Mercy Health, etc.</p>
+                    <div class="outreach-template">
                         <strong>Subject:</strong> In-person Haitian Creole interpreters for [Hospital Name]<br><br>
                         Hi [Name],<br><br>
                         I’m reaching out because the Haitian Creole population in Ohio is growing rapidly, and I know many facilities are experiencing longer appointment times and patient frustration due to relying solely on phone interpreters (OPI).<br><br>
@@ -343,14 +299,14 @@
                         ohiocreoleinterpreters.com
                     </div>
                 </div>
-                
-                <div class="data-panel" style="margin-top: 2rem;">
+
+                <div class="data-panel">
                     <div class="panel-header">
-                        <h2>3. Workers' Compensation & Rehab</h2>
+                        <h2>3. Workers' Compensation &amp; Rehab</h2>
                         <button class="btn-primary" onclick="window.open('https://apollo.io', '_blank')"><i class="fa-solid fa-magnifying-glass"></i> Apollo Search</button>
                     </div>
-                    <p style="margin-bottom: 1rem; color: var(--text-muted);">Target: "Workers Comp Case Manager" or "Rehab Coordinator" at Ohio networks like Ohio BWC or local physical therapy clinics.</p>
-                    <div style="background: var(--bg-color); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--accent-color); line-height: 1.6;">
+                    <p class="outreach-meta">Target: "Workers Comp Case Manager" or "Rehab Coordinator" at Ohio networks like Ohio BWC or local physical therapy clinics.</p>
+                    <div class="outreach-template">
                         <strong>Subject:</strong> In-person Creole interpreters for Workers Comp / PT patients<br><br>
                         Hi [Name],<br><br>
                         I’m reaching out because physical therapy and workers' comp appointments often require recurring, in-person interpretation to ensure the patient properly understands their rehab exercises and restrictions.<br><br>
@@ -363,14 +319,14 @@
                     </div>
                 </div>
 
-                <div class="data-panel" style="margin-top: 2rem;">
+                <div class="data-panel">
                     <div class="panel-header">
                         <h2>4. K-12 Education (IEP Meetings)</h2>
                         <button class="btn-primary" onclick="window.open('https://apollo.io', '_blank')"><i class="fa-solid fa-magnifying-glass"></i> Apollo Search</button>
                     </div>
-                    <p style="margin-bottom: 1rem; color: var(--text-muted);">Target: "Director of ESL" or "Special Education Coordinator" at school districts across Ohio.</p>
-                    <div style="background: var(--bg-color); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--accent-color); line-height: 1.6;">
-                        <strong>Subject:</strong> Haitian Creole interpreters for IEPs & Parent-Teacher conferences<br><br>
+                    <p class="outreach-meta">Target: "Director of ESL" or "Special Education Coordinator" at school districts across Ohio.</p>
+                    <div class="outreach-template">
+                        <strong>Subject:</strong> Haitian Creole interpreters for IEPs &amp; Parent-Teacher conferences<br><br>
                         Hi [Name],<br><br>
                         With the rapidly growing Haitian population in our school districts, I know many Special Education coordinators are struggling to find qualified interpreters for mandatory IEP meetings and disciplinary hearings.<br><br>
                         I run Ohio Creole Interpreters. We provide vetted, in-person Creole interpreters across the state to help schools remain compliant with IDEA and build better relationships with parents.<br><br>
@@ -382,13 +338,13 @@
                     </div>
                 </div>
 
-                <div class="data-panel" style="margin-top: 2rem;">
+                <div class="data-panel">
                     <div class="panel-header">
-                        <h2>5. Immigration Attorneys & Law Clinics</h2>
+                        <h2>5. Immigration Attorneys &amp; Law Clinics</h2>
                         <button class="btn-primary" onclick="window.open('https://hunter.io', '_blank')"><i class="fa-solid fa-magnifying-glass"></i> Find Emails</button>
                     </div>
-                    <p style="margin-bottom: 1rem; color: var(--text-muted);">Target: "Managing Partner" or "Lead Attorney" at immigration law firms in Ohio.</p>
-                    <div style="background: var(--bg-color); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--accent-color); line-height: 1.6;">
+                    <p class="outreach-meta">Target: "Managing Partner" or "Lead Attorney" at immigration law firms in Ohio.</p>
+                    <div class="outreach-template">
                         <strong>Subject:</strong> In-person Creole interpreters for Asylum/TPS prep<br><br>
                         Hi [Name],<br><br>
                         I know many immigration firms in Ohio are handling an influx of TPS and asylum cases for Haitian clients, which requires highly accurate interpretation during intake and hearing prep.<br><br>
@@ -401,18 +357,21 @@
                     </div>
                 </div>
             </section>
-            
-            <!-- Settings View (Placeholder) -->
+
+            <!-- Settings View -->
             <section id="settings-view" class="view-section">
+                <div class="page-title-row">
+                    <h1>Settings</h1>
+                    <p>Configure agency preferences, database connections, and notifications.</p>
+                </div>
                 <div class="data-panel">
-                    <h2>Settings</h2>
-                    <p>Database and API connections will be configured here.</p>
+                    <p class="settings-placeholder">Database and API connections are active via Firebase (`ohio-creole-interpreters`). Additional settings will be configured here.</p>
                 </div>
             </section>
-
         </main>
     </div>
+
     <script type="module" src="firebase.js"></script>
-    <script src="admin.js?v=3"></script>
+    <script src="admin.js?v=4"></script>
 </body>
 </html>

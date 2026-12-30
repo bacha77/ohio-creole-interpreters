@@ -10,11 +10,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.firebaseAuth) {
             const { auth, loginUser, logoutUser, onAuthStateChanged } = window.firebaseAuth;
 
+            const dashboardContainer = document.getElementById('dashboard-container');
+
             onAuthStateChanged(auth, (user) => {
                 if (user) {
                     loginOverlay.classList.add('hidden');
+                    if (dashboardContainer) dashboardContainer.style.display = 'flex';
                 } else {
                     loginOverlay.classList.remove('hidden');
+                    if (dashboardContainer) dashboardContainer.style.display = 'none';
                 }
             });
 
@@ -41,40 +45,129 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // -- FIRESTORE DATABASE LOGIC --
-            const { db, collection, addDoc, getDocs } = window.firebaseDb;
+            const { db, collection, addDoc, getDocs, updateDoc, doc } = window.firebaseDb;
+
+            let allInterpreters = [];
 
             // Load Interpreters
             const loadInterpreters = async () => {
                 const rosterTbody = document.getElementById('roster-tbody');
-                if (!rosterTbody) return;
                 
                 try {
                     const querySnapshot = await getDocs(collection(db, "interpreters"));
-                    rosterTbody.innerHTML = ''; // Clear table
+                    allInterpreters = [];
+                    if (rosterTbody) rosterTbody.innerHTML = ''; // Clear table
                     
-                    querySnapshot.forEach((doc) => {
-                        const data = doc.data();
-                        const tr = document.createElement('tr');
+                    querySnapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        data.id = docSnap.id;
+                        allInterpreters.push(data);
                         
-                        let statusClass = data.status === 'Active' ? 'badge-success' : 'badge-warning';
+                        if (rosterTbody) {
+                            const tr = document.createElement('tr');
+                            let statusClass = data.status === 'Active' ? 'badge-success' : 'badge-warning';
 
-                        tr.innerHTML = `
-                            <td>${data.name}</td>
-                            <td>${data.phone}</td>
-                            <td>${data.location}</td>
-                            <td>${data.certification}</td>
-                            <td><span class="${statusClass}">${data.status || 'Active'}</span></td>
-                            <td><button class="btn-icon"><i class="fa-solid fa-ellipsis-vertical"></i></button></td>
-                        `;
-                        rosterTbody.appendChild(tr);
+                            tr.innerHTML = `
+                                <td>${data.name}</td>
+                                <td>${data.phone}</td>
+                                <td>${data.location}</td>
+                                <td>${data.certification}</td>
+                                <td><span class="${statusClass}">${data.status || 'Active'}</span></td>
+                                <td><button class="btn-icon"><i class="fa-solid fa-ellipsis-vertical"></i></button></td>
+                            `;
+                            rosterTbody.appendChild(tr);
+                        }
                     });
                 } catch (error) {
                     console.error("Error fetching interpreters:", error);
                 }
             };
 
+            const loadJobs = async () => {
+                const scheduleTbody = document.getElementById('schedule-tbody');
+                const bookkeepingTbody = document.getElementById('bookkeeping-tbody');
+                
+                try {
+                    const querySnapshot = await getDocs(collection(db, "jobs"));
+                    if (scheduleTbody) scheduleTbody.innerHTML = '';
+                    if (bookkeepingTbody) bookkeepingTbody.innerHTML = '';
+                    
+                    querySnapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        const id = docSnap.id;
+                        
+                        // Populate Schedule
+                        if (scheduleTbody) {
+                            const tr = document.createElement('tr');
+                            tr.dataset.id = id;
+                            let statusHtml = data.status === 'Pending' ? `<span class="status badge-warning">Pending</span>` : `<span class="status badge-success">${data.status}</span>`;
+                            
+                            let actionHtml = '';
+                            let assignedHtml = '';
+                            
+                            if (data.status === 'Pending') {
+                                let options = `<option value="" disabled selected>Assign Contractor...</option>`;
+                                allInterpreters.forEach(int => {
+                                    options += `<option value="${int.name}">${int.name}</option>`;
+                                });
+                                assignedHtml = `<select class="assign-dropdown" style="width:100%;">${options}</select>`;
+                                actionHtml = `<button class="btn-primary btn-save-job" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Save</button>`;
+                            } else {
+                                assignedHtml = `<strong>${data.assignedTo}</strong>`;
+                                actionHtml = `<button class="btn-icon"><i class="fa-solid fa-pen"></i></button>`;
+                            }
+
+                            tr.innerHTML = `
+                                <td>
+                                    <strong>${data.date} at ${data.time}</strong>
+                                </td>
+                                <td>${data.facilityName}<br><span style="color:var(--text-muted); font-size:0.8rem;">${data.contactName}</span></td>
+                                <td style="text-transform: capitalize;">${data.sector}</td>
+                                <td>${statusHtml}</td>
+                                <td>${assignedHtml}</td>
+                                <td>${actionHtml}</td>
+                            `;
+                            scheduleTbody.appendChild(tr);
+                        }
+
+                        // Populate Bookkeeping
+                        if (bookkeepingTbody && (data.status === 'Dispatched' || data.status === 'Paid')) {
+                            const tr = document.createElement('tr');
+                            tr.dataset.id = id;
+                            let statusHtml = data.status === 'Dispatched' ? `<span class="status badge-warning">Unpaid</span>` : `<span class="status badge-success">Paid</span>`;
+                            let actionHtml = data.status === 'Dispatched' ? `<button class="btn-primary btn-mark-paid" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Mark Paid</button>` : `<button class="btn-icon"><i class="fa-solid fa-file-invoice"></i></button>`;
+                            
+                            const hours = data.billedHours || 0;
+                            const rate = data.hourlyRate || 50;
+                            const total = (hours * rate).toFixed(2);
+                            
+                            const rateOptions = [30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,150].map(r => 
+                                `<option value="${r}" ${r == rate ? 'selected' : ''}>$${r} / hr</option>`
+                            ).join('');
+
+                            tr.innerHTML = `
+                                <td><strong>${data.assignedTo}</strong><br><span style="color:var(--text-muted); font-size:0.8rem;">${data.facilityName}</span></td>
+                                <td>1</td>
+                                <td><input type="number" step="0.5" class="assign-dropdown input-hours" style="width: 70px;" value="${hours}"></td>
+                                <td>
+                                    <select class="assign-dropdown select-rate" style="width:100px;">
+                                        ${rateOptions}
+                                    </select>
+                                </td>
+                                <td><strong class="payout-cell" style="color:var(--success); font-size:1.1rem;">$${total}</strong></td>
+                                <td>${statusHtml}</td>
+                                <td>${actionHtml}</td>
+                            `;
+                            bookkeepingTbody.appendChild(tr);
+                        }
+                    });
+                } catch (error) {
+                    console.error("Error fetching jobs:", error);
+                }
+            };
+
             // Call load immediately if on dashboard
-            loadInterpreters();
+            loadInterpreters().then(loadJobs);
 
             // Handle Add Interpreter Modal
             const btnAddInterpreter = document.getElementById('btn-add-interpreter');
@@ -159,37 +252,62 @@ document.addEventListener('DOMContentLoaded', () => {
     // -- BOOKKEEPING LOGIC --
     const bookkeepingTable = document.querySelector('#bookkeeping-view .data-table tbody');
     if (bookkeepingTable) {
-        // Recalculate payout when hours or rate changes
-        bookkeepingTable.addEventListener('input', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
+        // Recalculate payout when hours or rate changes and save to db
+        bookkeepingTable.addEventListener('input', async (e) => {
+            if (e.target.classList.contains('input-hours') || e.target.classList.contains('select-rate')) {
                 const row = e.target.closest('tr');
-                const hoursInput = row.querySelector('input[type="number"]');
-                const rateSelect = row.querySelector('select');
-                const payoutCell = row.querySelector('td:nth-child(5) strong');
+                const jobId = row.dataset.id;
+                const hoursInput = row.querySelector('.input-hours');
+                const rateSelect = row.querySelector('.select-rate');
+                const payoutCell = row.querySelector('.payout-cell');
                 
                 if (hoursInput && rateSelect && payoutCell) {
                     const hours = parseFloat(hoursInput.value) || 0;
                     const rate = parseFloat(rateSelect.value) || 0;
                     const total = (hours * rate).toFixed(2);
                     payoutCell.textContent = `$${total}`;
+
+                    if (window.firebaseDb && jobId) {
+                        try {
+                            const { db, doc, updateDoc } = window.firebaseDb;
+                            await updateDoc(doc(db, "jobs", jobId), {
+                                billedHours: hours,
+                                hourlyRate: rate
+                            });
+                        } catch(err) {
+                            console.error("Error updating bookkeeping:", err);
+                        }
+                    }
                 }
             }
         });
 
         // "Mark Paid" functionality
-        bookkeepingTable.addEventListener('click', (e) => {
-            if (e.target.classList.contains('btn-primary') && e.target.textContent.trim() === 'Mark Paid') {
+        bookkeepingTable.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('btn-mark-paid')) {
                 const row = e.target.closest('tr');
-                const statusBadge = row.querySelector('.status');
+                const jobId = row.dataset.id;
                 
-                // Change status badge
-                statusBadge.textContent = 'Paid';
-                statusBadge.classList.remove('badge-warning');
-                statusBadge.classList.add('badge-success');
-                
-                // Change button to receipt icon
-                const btnContainer = e.target.parentElement;
-                btnContainer.innerHTML = '<button class="btn-icon"><i class="fa-solid fa-file-invoice"></i></button>';
+                if (window.firebaseDb && jobId) {
+                    try {
+                        const { db, doc, updateDoc } = window.firebaseDb;
+                        e.target.textContent = '...';
+                        await updateDoc(doc(db, "jobs", jobId), {
+                            status: 'Paid'
+                        });
+                        
+                        const statusBadge = row.querySelector('.status');
+                        statusBadge.textContent = 'Paid';
+                        statusBadge.classList.remove('badge-warning');
+                        statusBadge.classList.add('badge-success');
+                        
+                        const btnContainer = e.target.parentElement;
+                        btnContainer.innerHTML = '<button class="btn-icon"><i class="fa-solid fa-file-invoice"></i></button>';
+                    } catch(err) {
+                        console.error("Error marking paid:", err);
+                        e.target.textContent = 'Mark Paid';
+                    }
+                }
             }
         });
     }
@@ -198,26 +316,45 @@ document.addEventListener('DOMContentLoaded', () => {
     const scheduleTable = document.querySelector('#schedule-view .data-table tbody');
     if (scheduleTable) {
         // "Save" functionality
-        scheduleTable.addEventListener('click', (e) => {
-            if (e.target.classList.contains('btn-primary') && e.target.textContent.trim() === 'Save') {
+        scheduleTable.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('btn-save-job')) {
                 const row = e.target.closest('tr');
+                const jobId = row.dataset.id;
                 const dropdown = row.querySelector('select');
                 const statusBadge = row.querySelector('.status');
                 
                 if (dropdown && dropdown.value !== "") {
-                    // Change status to Dispatched
-                    statusBadge.textContent = 'Dispatched';
-                    statusBadge.classList.remove('badge-warning');
-                    statusBadge.classList.add('badge-success');
-                    
-                    // Replace dropdown with plain text name
-                    const selectedName = dropdown.options[dropdown.selectedIndex].text;
-                    const cell = dropdown.parentElement;
-                    cell.innerHTML = `<strong>${selectedName}</strong>`;
-                    
-                    // Change button to Edit icon
-                    const btnContainer = e.target.parentElement;
-                    btnContainer.innerHTML = '<button class="btn-icon"><i class="fa-solid fa-pen"></i></button>';
+                    if (window.firebaseDb && jobId) {
+                        try {
+                            const { db, doc, updateDoc } = window.firebaseDb;
+                            e.target.textContent = '...';
+                            const selectedName = dropdown.options[dropdown.selectedIndex].text;
+                            
+                            await updateDoc(doc(db, "jobs", jobId), {
+                                status: 'Dispatched',
+                                assignedTo: selectedName
+                            });
+                            
+                            statusBadge.textContent = 'Dispatched';
+                            statusBadge.classList.remove('badge-warning');
+                            statusBadge.classList.add('badge-success');
+                            
+                            const cell = dropdown.parentElement;
+                            cell.innerHTML = `<strong>${selectedName}</strong>`;
+                            
+                            const btnContainer = e.target.parentElement;
+                            btnContainer.innerHTML = '<button class="btn-icon"><i class="fa-solid fa-pen"></i></button>';
+                            
+                            // Re-load jobs to update bookkeeping if necessary
+                            if (typeof loadJobs === 'function') {
+                                // but loadJobs is locally scoped in setTimeout above.
+                                // We can just reload page or let it be for now since we manipulate DOM anyway.
+                            }
+                        } catch(err) {
+                            console.error("Error saving job:", err);
+                            e.target.textContent = 'Save';
+                        }
+                    }
                 } else {
                     alert("Please select a contractor before saving.");
                 }
@@ -227,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // -- GLOBAL BUTTON ALERTS (Placeholder for backend) --
     document.querySelectorAll('.btn-primary').forEach(btn => {
-        if (!btn.hasAttribute('onclick') && !btn.closest('td') && !btn.closest('#login-form')) {
+        if (!btn.hasAttribute('onclick') && !btn.closest('td') && !btn.closest('#login-form') && !btn.closest('#add-interpreter-form') && btn.id !== 'btn-add-interpreter') {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 alert("This feature will be fully functional once the backend database is connected!");
