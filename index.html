@@ -3,188 +3,378 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ohio Creole Interpreters | Medical & Legal Translation</title>
+    <title>Ohio Creole Interpreters | Certified Haitian Creole Language Access</title>
+    <meta name="description" content="Statewide, HIPAA-compliant Haitian Creole in-person interpretation for hospitals, clinics, courts, schools, and social service agencies across Ohio.">
     <link rel="icon" type="image/jpeg" href="images/logo.jpg">
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+    <!-- Navigation -->
     <nav class="navbar" id="navbar">
-        <a href="index.html" class="logo">
-            <img src="images/logo.jpg" alt="Ohio Creole Interpreters Logo">
-        </a>
-        
-        <div class="hamburger" id="hamburger">
-            <i class="fa-solid fa-bars"></i>
-        </div>
+        <div class="container nav-inner">
+            <a href="index.html" class="logo">
+                <img src="images/logo.jpg" alt="Ohio Creole Interpreters Logo">
+                <span class="logo-text">
+                    <span class="logo-title">Ohio Creole</span>
+                    <span class="logo-sub">Interpreters</span>
+                </span>
+            </a>
 
-        <div class="nav-links" id="nav-links">
-            <a href="index.html#services">Services</a>
-            <a href="index.html#why-us">Why Us</a>
-            <a href="careers.html">Join Our Roster</a>
-            <a href="index.html#contact" class="btn-primary">Request Interpreter</a>
+            <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="nav-links" id="nav-links">
+                <a href="index.html#services">Services</a>
+                <a href="index.html#vetting">Compliance</a>
+                <a href="index.html#why-us">Why In-Person</a>
+                <a href="careers.html">Join Our Roster</a>
+                <a href="index.html#contact" class="btn-primary">Request Interpreter</a>
+            </div>
         </div>
     </nav>
 
-    <!-- Updated Hero Section with Background Image -->
-    <header class="hero" style="background-image: linear-gradient(rgba(10, 37, 64, 0.85), rgba(10, 37, 64, 0.85)), url('images/hero.jpg'); background-size: cover; background-position: center;">
-        <div class="hero-overlay"></div>
-        <div class="hero-content fade-in">
-            <h1>Bridging the Language Gap in Ohio.</h1>
-            <p>Certified Haitian Creole interpretation services for Medical, Legal, Educational, and Corporate institutions across the state of Ohio.</p>
-            <div class="hero-buttons">
-                <a href="#contact" class="btn-primary large">Book an Interpreter</a>
-                <a href="#services" class="btn-secondary large">Our Services</a>
+    <!-- Asymmetric Editorial Hero -->
+    <header class="hero">
+        <div class="container hero-grid">
+            <div class="hero-copy fade-in">
+                <span class="eyebrow"><span class="dot"></span> Statewide Haitian Creole Access</span>
+                <h1>Clear, compassionate <em>Haitian Creole</em> interpretation across Ohio.</h1>
+                <p class="hero-lead">Trusted, in-person language specialists for hospitals, courtrooms, school districts, and community agencies — backed by strict vetting and rapid dispatch.</p>
+                <div class="hero-actions">
+                    <a href="#contact" class="btn-primary large">Book an Interpreter <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="#services" class="btn-outline large">Explore Sectors</a>
+                </div>
+                <div class="hero-stats">
+                    <div>
+                        <div class="stat-value">2 hr</div>
+                        <div class="stat-label">Dispatch confirmation</div>
+                    </div>
+                    <div>
+                        <div class="stat-value">88</div>
+                        <div class="stat-label">Ohio counties covered</div>
+                    </div>
+                    <div>
+                        <div class="stat-value">100%</div>
+                        <div class="stat-label">HIPAA &amp; NDA vetted</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual slide-up">
+                <div class="hero-frame">
+                    <img src="images/hero.jpg" alt="Ohio Creole Interpreter in a professional setting">
+                </div>
+                <div class="hero-floating-card">
+                    <div class="floating-status"><span class="pulse-dot"></span> Dispatch Active</div>
+                    <p>Serving Columbus, Springfield, Dayton, Cleveland &amp; Cincinnati.</p>
+                </div>
             </div>
         </div>
     </header>
 
-    <section class="trust-banner slide-up">
-        <div class="trust-item"><i class="fa-solid fa-user-md"></i> Medically Certified</div>
-        <div class="trust-item"><i class="fa-solid fa-scale-balanced"></i> Court Qualified</div>
-        <div class="trust-item"><i class="fa-solid fa-lock"></i> 100% HIPAA Compliant</div>
-        <div class="trust-item"><i class="fa-solid fa-location-dot"></i> Local In-Person Experts</div>
-    </section>
-
-    <!-- NEW: Vetting & Compliance Section -->
-    <section class="vetting-section">
-        <div class="vetting-content fade-in">
-            <h2>Uncompromising Compliance & Vetting</h2>
-            <p>We understand the liability risks in healthcare and the justice system. Every interpreter on our roster undergoes a rigorous, multi-step vetting process before they ever step foot in your facility.</p>
-            
-            <div class="vetting-grid">
-                <div class="vetting-card slide-up">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    <h4>FBI Background Checks</h4>
-                    <p>State and federal criminal background clearances are mandatory.</p>
-                </div>
-                <div class="vetting-card slide-up" style="transition-delay: 100ms;">
-                    <i class="fa-solid fa-file-medical"></i>
-                    <h4>HIPAA & PHI Training</h4>
-                    <p>Annual training on the protection of Protected Health Information.</p>
-                </div>
-                <div class="vetting-card slide-up" style="transition-delay: 200ms;">
-                    <i class="fa-solid fa-certificate"></i>
-                    <h4>National Certification</h4>
-                    <p>CCHI/NBCMI medical certifications or Supreme Court legal qualifications.</p>
-                </div>
-                <div class="vetting-card slide-up" style="transition-delay: 300ms;">
-                    <i class="fa-solid fa-file-signature"></i>
-                    <h4>Strict NDAs</h4>
-                    <p>Ironclad non-disclosure agreements to protect your clients and patients.</p>
-                </div>
-            </div>
+    <!-- Credential Ribbon -->
+    <section class="credential-strip">
+        <div class="container credential-row">
+            <div class="credential-item"><i class="fa-solid fa-user-doctor"></i> Medically Certified</div>
+            <div class="credential-item"><i class="fa-solid fa-scale-balanced"></i> Court Qualified</div>
+            <div class="credential-item"><i class="fa-solid fa-shield-halved"></i> HIPAA Compliant</div>
+            <div class="credential-item"><i class="fa-solid fa-location-dot"></i> Local In-Person Experts</div>
         </div>
     </section>
 
+    <!-- Bento Services Section -->
     <section id="services" class="services">
-        <div class="services-header fade-in">
-            <h2>Professional Interpretation Sectors</h2>
-            <p class="subtitle">Tailored language solutions to keep your operations compliant and efficient.</p>
-        </div>
-        <div class="service-grid">
-            <div class="service-card slide-up">
-                <div class="icon-wrapper"><i class="fa-solid fa-stethoscope"></i></div>
-                <h3>Medical & Healthcare</h3>
-                <p>Hospitals, primary care, physical therapy, and behavioral health. Reduce no-shows and ensure federal compliance with our medically-trained interpreters.</p>
+        <div class="container">
+            <div class="section-head fade-in">
+                <div>
+                    <span class="eyebrow"><span class="dot"></span> Sectors We Serve</span>
+                    <h2>Specialized interpretation built for high-stakes moments.</h2>
+                </div>
+                <p>Every assignment is matched to an interpreter trained in the terminology, ethics, and cultural nuance of your field.</p>
             </div>
-            <div class="service-card slide-up" style="transition-delay: 100ms;">
-                <div class="icon-wrapper"><i class="fa-solid fa-gavel"></i></div>
-                <h3>Legal & Court Systems</h3>
-                <p>Depositions, court hearings, immigration interviews, and attorney-client meetings requiring precise and confidential translation.</p>
-            </div>
-            <div class="service-card slide-up" style="transition-delay: 200ms;">
-                <div class="icon-wrapper"><i class="fa-solid fa-school"></i></div>
-                <h3>Educational & Social Services</h3>
-                <p>IEP meetings, parent-teacher conferences, WIC appointments, and county social service interactions.</p>
+
+            <div class="bento-grid">
+                <div class="bento-card bento-wide slide-up">
+                    <div>
+                        <div class="bento-icon"><i class="fa-solid fa-stethoscope"></i></div>
+                        <h3>Medical &amp; Healthcare</h3>
+                        <p>Reduce missed appointments, protect patient safety, and maintain federal Title VI compliance with medically trained Haitian Creole interpreters who put patients at ease.</p>
+                    </div>
+                    <div class="pill-list">
+                        <span class="pill">Hospitals &amp; ER</span>
+                        <span class="pill">Primary Care</span>
+                        <span class="pill">Behavioral Health</span>
+                        <span class="pill">Physical Therapy</span>
+                        <span class="pill">OB/GYN &amp; Pediatrics</span>
+                    </div>
+                </div>
+
+                <div class="bento-card bento-narrow slide-up">
+                    <div>
+                        <div class="bento-icon"><i class="fa-solid fa-gavel"></i></div>
+                        <h3>Legal &amp; Court Systems</h3>
+                        <p>Impartial, word-for-word consecutive and simultaneous interpretation for proceedings where accuracy cannot be compromised.</p>
+                    </div>
+                    <div class="pill-list">
+                        <span class="pill">Court Hearings</span>
+                        <span class="pill">Depositions</span>
+                        <span class="pill">Immigration</span>
+                        <span class="pill">Attorney Consults</span>
+                    </div>
+                </div>
+
+                <div class="bento-card bento-half slide-up">
+                    <div>
+                        <div class="bento-icon"><i class="fa-solid fa-school"></i></div>
+                        <h3>Educational &amp; Social Services</h3>
+                        <p>Helping families and caseworkers communicate clearly across school districts, county departments, and community nonprofits.</p>
+                    </div>
+                    <div class="pill-list">
+                        <span class="pill">IEP Meetings</span>
+                        <span class="pill">Parent Conferences</span>
+                        <span class="pill">WIC &amp; Medicaid</span>
+                        <span class="pill">Family Services</span>
+                    </div>
+                </div>
+
+                <div class="bento-card bento-half bento-dark slide-up">
+                    <div>
+                        <div class="bento-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <h3>Statewide Ohio Dispatch</h3>
+                        <p>As Haitian Creole communities grow across Ohio, our regional roster provides reliable on-site coverage without national call-center delays.</p>
+                    </div>
+                    <div class="pill-list">
+                        <span class="pill">Central Ohio</span>
+                        <span class="pill">Clark County</span>
+                        <span class="pill">Miami Valley</span>
+                        <span class="pill">Northeast Ohio</span>
+                        <span class="pill">Greater Cincinnati</span>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
+    <!-- Vetting & Compliance Section -->
+    <section id="vetting" class="vetting-section">
+        <div class="container vetting-layout">
+            <div class="vetting-intro fade-in">
+                <span class="eyebrow light"><span class="dot"></span> Compliance First</span>
+                <h2>Rigorous vetting before anyone steps inside your facility.</h2>
+                <p>Healthcare and legal institutions carry real liability risks. Every contractor on our roster clears a strict four-stage screening before receiving assignments.</p>
+                <a href="#contact" class="btn-primary">Request Coverage <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="vetting-list">
+                <div class="vetting-row slide-up">
+                    <div class="vetting-num">01</div>
+                    <div>
+                        <h4>FBI &amp; State Background Checks</h4>
+                        <p>Comprehensive criminal background clearances are mandatory for every interpreter before onboarding.</p>
+                    </div>
+                </div>
+                <div class="vetting-row slide-up">
+                    <div class="vetting-num">02</div>
+                    <div>
+                        <h4>HIPAA &amp; PHI Privacy Training</h4>
+                        <p>Ongoing annual training covering the protection, handling, and confidentiality of Protected Health Information.</p>
+                    </div>
+                </div>
+                <div class="vetting-row slide-up">
+                    <div class="vetting-num">03</div>
+                    <div>
+                        <h4>National &amp; Court Credentials</h4>
+                        <p>Preference for CCHI/NBCMI medical certifications, Bridging the Gap training, and Supreme Court qualifications.</p>
+                    </div>
+                </div>
+                <div class="vetting-row slide-up">
+                    <div class="vetting-num">04</div>
+                    <div>
+                        <h4>Ironclad Non-Disclosure Agreements</h4>
+                        <p>Every contractor signs strict NDAs and professional ethics codes protecting your patients, clients, and staff.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why In-Person Section -->
     <section id="why-us" class="why-us">
-        <div class="why-content fade-in">
-            <h2>Why Choose Us?</h2>
-            <p>The Haitian Creole population is growing rapidly across Ohio. Relying on remote phone translation services often leads to frustration, lost nuance, and significantly longer appointment times.</p>
-            <ul class="feature-list">
-                <li class="slide-up"><div class="check-icon"><i class="fa-solid fa-check"></i></div> <div><strong>In-Person Presence:</strong> Builds immediate trust and comfort with the client.</div></li>
-                <li class="slide-up" style="transition-delay: 100ms;"><div class="check-icon"><i class="fa-solid fa-check"></i></div> <div><strong>Strict Confidentiality:</strong> All contractors sign rigorous NDA and HIPAA agreements.</div></li>
-                <li class="slide-up" style="transition-delay: 200ms;"><div class="check-icon"><i class="fa-solid fa-check"></i></div> <div><strong>Cultural Competency:</strong> We don't just translate words; we navigate vital cultural contexts.</div></li>
-            </ul>
-        </div>
-        <div class="why-image slide-up" style="transition-delay: 300ms;">
-            <!-- Replaced placeholder with generated AI image -->
-            <img src="images/trust.jpg" alt="Professional Interpreter" style="width: 100%; height: 100%; object-fit: cover; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+        <div class="container why-grid">
+            <div class="why-image-wrap slide-up">
+                <img src="images/trust.jpg" alt="Professional Haitian Creole interpreter assisting a client">
+                <div class="why-badge">
+                    <strong>In-Person</strong>
+                    <span>Higher clarity. Faster visits.</span>
+                </div>
+            </div>
+
+            <div class="why-content fade-in">
+                <span class="eyebrow"><span class="dot"></span> Why Choose Us</span>
+                <h2>Why Ohio facilities move beyond remote phone lines.</h2>
+                <p>Automated phone trees and dropped video calls often leave patients frustrated, miss crucial body language, and double appointment lengths. Having a trusted local interpreter in the room changes everything.</p>
+
+                <ul class="feature-list">
+                    <li>
+                        <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                        <div>
+                            <strong>Immediate Human Trust</strong>
+                            <span>Patients and clients speak more openly when someone from their community is physically present.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                        <div>
+                            <strong>True Cultural Competency</strong>
+                            <span>We bridge idioms, dialects, and cultural context—not just literal word-for-word translation.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                        <div>
+                            <strong>Shorter, Smoother Appointments</strong>
+                            <span>Clear two-way communication keeps providers, judges, and caseworkers on schedule.</span>
+                        </div>
+                    </li>
+                </ul>
+
+                <a href="careers.html" class="btn-outline">Are you an interpreter? Join our roster</a>
+            </div>
         </div>
     </section>
 
+    <!-- Booking & Dispatch Section -->
     <section id="contact" class="contact">
-        <div class="contact-container fade-in">
-            <h2>Request an Interpreter</h2>
-            <p>Need coverage this week? Submit a request and our dispatch team will confirm availability within 2 hours.</p>
-            
-            <!-- Updated to use FormSubmit -->
-            <form action="https://formsubmit.co/info@ohiocreoleinterpreters.com" method="POST" class="modern-form">
-                <!-- Hidden inputs for routing and formatting -->
-                <input type="hidden" name="_cc" value="derickson.pierre@ohiocreoleinterpreters.com">
-                <input type="hidden" name="_subject" value="New Website Interpreter Request">
-                <input type="hidden" name="_next" value="https://ohiocreoleinterpreters.com">
-                <input type="hidden" name="_template" value="table">
-                
-                <div class="form-group">
-                    <input type="text" id="facilityName" name="facilityName" placeholder="Facility / Organization Name" required>
-                    <label for="facilityName">Facility / Organization Name</label>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <input type="text" id="contactName" name="contactName" placeholder="Your Name" required>
-                        <label for="contactName">Your Name</label>
+        <div class="container contact-grid">
+            <div class="contact-info fade-in">
+                <span class="eyebrow"><span class="dot"></span> Dispatch Desk</span>
+                <h2>Schedule an interpreter for your next appointment.</h2>
+                <p>Need on-site Haitian Creole coverage this week? Submit your appointment details and our dispatch coordinator will confirm availability within 2 business hours.</p>
+
+                <div class="dispatch-details">
+                    <div class="dispatch-item">
+                        <i class="fa-solid fa-envelope"></i>
+                        <div>
+                            <small>Direct Dispatch</small>
+                            <strong>dispatch@ohiocreoleinterpreters.com</strong>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <input type="email" id="email" name="email" placeholder="Email Address" required>
-                        <label for="email">Email Address</label>
+                    <div class="dispatch-item">
+                        <i class="fa-solid fa-phone"></i>
+                        <div>
+                            <small>Phone</small>
+                            <strong>(555) 123-4567</strong>
+                        </div>
                     </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <input type="date" id="date" name="date" required>
-                    </div>
-                    <div class="form-group">
-                        <input type="time" id="time" name="time" required>
+                    <div class="dispatch-item">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <div>
+                            <small>Service Area</small>
+                            <strong>Statewide Across Ohio</strong>
+                        </div>
                     </div>
                 </div>
-                <div class="form-group">
-                    <select id="sector" name="sector" required>
-                        <option value="" disabled selected>Select Sector...</option>
-                        <option value="medical">Medical/Healthcare</option>
-                        <option value="legal">Legal/Court</option>
-                        <option value="education">Education</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn-primary full-width large">Submit Request <i class="fa-solid fa-arrow-right"></i></button>
-            </form>
+            </div>
+
+            <div class="contact-card slide-up">
+                <h3>Request an Interpreter</h3>
+                <p class="card-sub">All requests are transmitted securely and reviewed promptly.</p>
+
+                <div id="successMessage" class="form-success hidden"></div>
+
+                <form id="bookingForm" class="modern-form">
+                    <div class="form-group">
+                        <label for="facilityName">Facility / Organization Name</label>
+                        <input type="text" id="facilityName" name="facilityName" placeholder="e.g., Springfield Regional Medical Center" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contactName">Your Name</label>
+                            <input type="text" id="contactName" name="contactName" placeholder="Full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Work Email</label>
+                            <input type="email" id="email" name="email" placeholder="you@organization.org" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date">Appointment Date</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="time">Start Time</label>
+                            <input type="time" id="time" name="time" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sector">Sector</label>
+                        <select id="sector" name="sector" required>
+                            <option value="" disabled selected>Select sector...</option>
+                            <option value="medical">Medical / Healthcare</option>
+                            <option value="legal">Legal / Court</option>
+                            <option value="education">Education / Social Services</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary full-width large">Submit Request <i class="fa-solid fa-arrow-right"></i></button>
+                </form>
+            </div>
         </div>
     </section>
 
+    <!-- Footer -->
     <footer>
-        <div class="footer-content">
-            <div class="footer-brand">
-                <h3>Ohio Creole Interpreters</h3>
-                <p>Professional Haitian Creole translation bridging the communication gap in Ohio.</p>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>Ohio Creole Interpreters</h3>
+                    <p>Dedicated to dignified, accurate Haitian Creole language access for institutions and families across Ohio.</p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><a href="index.html#services">Services</a></li>
+                        <li><a href="index.html#vetting">Compliance &amp; Vetting</a></li>
+                        <li><a href="index.html#why-us">Why In-Person</a></li>
+                        <li><a href="index.html#contact">Book an Interpreter</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Opportunities</h4>
+                    <ul>
+                        <li><a href="careers.html">Join Our Roster</a></li>
+                        <li><a href="dashboard.html">Admin Portal</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <p><i class="fa-solid fa-envelope"></i> dispatch@ohiocreoleinterpreters.com</p>
+                    <p><i class="fa-solid fa-phone"></i> (555) 123-4567</p>
+                    <p><i class="fa-solid fa-map-pin"></i> Statewide Service in Ohio</p>
+                </div>
             </div>
-            <div class="footer-contact">
-                <h4>Contact Us</h4>
-                <p><i class="fa-solid fa-envelope"></i> dispatch@ohiocreoleinterpreters.com</p>
-                <p><i class="fa-solid fa-phone"></i> (555) 123-4567</p>
-                <p><i class="fa-solid fa-map-pin"></i> Statewide Service in Ohio</p>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 Ohio Creole Interpreters. All rights reserved.</span>
+                <a href="careers.html">Now hiring certified interpreters</a>
             </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 Ohio Creole Interpreters. All rights reserved. | <a href="careers.html" style="color: #94A3B8;">Join Our Roster</a></p>
         </div>
     </footer>
 
+    <script type="module" src="firebase.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
