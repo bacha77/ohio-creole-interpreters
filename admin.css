@@ -635,7 +635,8 @@ body {
     pointer-events: none;
 }
 
-#add-interpreter-overlay {
+#add-interpreter-overlay,
+#new-request-overlay {
     background: rgba(8, 24, 21, 0.62);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);

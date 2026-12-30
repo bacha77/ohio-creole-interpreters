@@ -72,6 +72,54 @@
         </div>
     </div>
 
+    <!-- New Request Modal -->
+    <div id="new-request-overlay" class="login-overlay hidden">
+        <div class="login-modal" style="max-width: 500px;">
+            <div class="panel-header" style="margin-bottom: 18px;">
+                <h2 style="text-align: left; margin: 0;">New Dispatch Request</h2>
+                <button type="button" class="btn-icon" id="close-request-modal" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="new-request-form">
+                <div class="form-group">
+                    <label for="req-facility">Facility / Organization Name</label>
+                    <input type="text" id="req-facility" class="form-control" placeholder="e.g., OhioHealth Grant Medical Center" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label for="req-contact">Contact Name</label>
+                        <input type="text" id="req-contact" class="form-control" placeholder="Full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="req-email">Contact Email</label>
+                        <input type="email" id="req-email" class="form-control" placeholder="you@facility.org">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label for="req-date">Appointment Date</label>
+                        <input type="date" id="req-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="req-time">Start Time</label>
+                        <input type="time" id="req-time" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="req-sector">Sector</label>
+                    <select id="req-sector" class="form-control" required>
+                        <option value="medical">Medical / Healthcare</option>
+                        <option value="legal">Legal / Court</option>
+                        <option value="education">Education / Social Services</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 13px; margin-top: 6px;">Create Request</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Dashboard Shell -->
     <div class="dashboard-container" id="dashboard-container" style="display: none;">
         <!-- Sidebar -->
@@ -142,22 +190,22 @@
                     <div class="metric-card">
                         <div class="metric-icon"><i class="fa-solid fa-calendar-check"></i></div>
                         <div class="metric-info">
-                            <h3>Jobs Today</h3>
-                            <p>12</p>
+                            <h3>Total Requests</h3>
+                            <p id="metric-jobs-total">0</p>
                         </div>
                     </div>
                     <div class="metric-card warning">
                         <div class="metric-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
                         <div class="metric-info">
                             <h3>Unassigned</h3>
-                            <p>3</p>
+                            <p id="metric-jobs-unassigned">0</p>
                         </div>
                     </div>
                     <div class="metric-card success">
                         <div class="metric-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
                         <div class="metric-info">
                             <h3>Total Billed Hours</h3>
-                            <p>24.5</p>
+                            <p id="metric-billed-hours">0</p>
                         </div>
                     </div>
                 </div>
@@ -165,7 +213,7 @@
                 <div class="data-panel">
                     <div class="panel-header">
                         <h2>Appointments</h2>
-                        <button class="btn-primary"><i class="fa-solid fa-plus"></i> New Request</button>
+                        <button id="btn-new-request" class="btn-primary"><i class="fa-solid fa-plus"></i> New Request</button>
                     </div>
                     <div class="table-scroll">
                         <table class="data-table">
@@ -233,7 +281,7 @@
                                 <option>Last Week</option>
                                 <option>Month to Date</option>
                             </select>
-                            <button class="btn-primary"><i class="fa-solid fa-download"></i> Export Payroll</button>
+                            <button id="btn-export-payroll" class="btn-primary"><i class="fa-solid fa-download"></i> Export Payroll</button>
                         </div>
                     </div>
                     <div class="table-scroll">
@@ -372,6 +420,6 @@
     </div>
 
     <script type="module" src="firebase.js"></script>
-    <script src="admin.js?v=4"></script>
+    <script src="admin.js?v=5"></script>
 </body>
 </html>

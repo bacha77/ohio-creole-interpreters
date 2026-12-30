@@ -48,6 +48,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const { db, collection, addDoc, getDocs, updateDoc, doc } = window.firebaseDb;
 
             let allInterpreters = [];
+            let allJobs = [];
+
+            const updateMetrics = () => {
+                const totalEl = document.getElementById('metric-jobs-total');
+                const unassignedEl = document.getElementById('metric-jobs-unassigned');
+                const hoursEl = document.getElementById('metric-billed-hours');
+
+                const totalJobs = allJobs.length;
+                const unassigned = allJobs.filter(j => j.status === 'Pending').length;
+                const totalHours = allJobs.reduce((sum, j) => sum + (parseFloat(j.billedHours) || 0), 0);
+
+                if (totalEl) totalEl.textContent = totalJobs;
+                if (unassignedEl) unassignedEl.textContent = unassigned;
+                if (hoursEl) hoursEl.textContent = Number.isInteger(totalHours) ? totalHours : totalHours.toFixed(1);
+            };
 
             // Load Interpreters
             const loadInterpreters = async () => {
@@ -89,12 +104,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 try {
                     const querySnapshot = await getDocs(collection(db, "jobs"));
+                    allJobs = [];
                     if (scheduleTbody) scheduleTbody.innerHTML = '';
                     if (bookkeepingTbody) bookkeepingTbody.innerHTML = '';
                     
                     querySnapshot.forEach((docSnap) => {
                         const data = docSnap.data();
                         const id = docSnap.id;
+                        allJobs.push({ id, ...data });
                         
                         // Populate Schedule
                         if (scheduleTbody) {
@@ -161,10 +178,16 @@ document.addEventListener('DOMContentLoaded', () => {
                             bookkeepingTbody.appendChild(tr);
                         }
                     });
+                    updateMetrics();
                 } catch (error) {
                     console.error("Error fetching jobs:", error);
                 }
             };
+
+            // Expose reload hook for event delegation outside setTimeout
+            window.reloadDashboardJobs = loadJobs;
+            window.getDashboardJobs = () => allJobs;
+            window.updateDashboardMetrics = updateMetrics;
 
             // Call load immediately if on dashboard
             loadInterpreters().then(loadJobs);
@@ -218,6 +241,110 @@ document.addEventListener('DOMContentLoaded', () => {
                         console.error("Error adding interpreter:", error);
                         alert("Failed to add interpreter to database.");
                     }
+                });
+            }
+
+            // Handle New Request Modal
+            const btnNewRequest = document.getElementById('btn-new-request');
+            const newRequestOverlay = document.getElementById('new-request-overlay');
+            const closeRequestModal = document.getElementById('close-request-modal');
+            const newRequestForm = document.getElementById('new-request-form');
+
+            if (btnNewRequest && newRequestOverlay) {
+                btnNewRequest.addEventListener('click', () => {
+                    newRequestOverlay.classList.remove('hidden');
+                });
+            }
+
+            if (closeRequestModal && newRequestOverlay) {
+                closeRequestModal.addEventListener('click', () => {
+                    newRequestOverlay.classList.add('hidden');
+                });
+            }
+
+            if (newRequestForm) {
+                newRequestForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const submitBtn = newRequestForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.textContent;
+                    submitBtn.textContent = 'Saving...';
+                    submitBtn.disabled = true;
+
+                    const newJob = {
+                        facilityName: document.getElementById('req-facility').value.trim(),
+                        contactName: document.getElementById('req-contact').value.trim(),
+                        email: document.getElementById('req-email').value.trim(),
+                        date: document.getElementById('req-date').value,
+                        time: document.getElementById('req-time').value,
+                        sector: document.getElementById('req-sector').value,
+                        status: 'Pending',
+                        billedHours: 0,
+                        hourlyRate: 50,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    try {
+                        await addDoc(collection(db, "jobs"), newJob);
+                        newRequestForm.reset();
+                        newRequestOverlay.classList.add('hidden');
+                        await loadJobs();
+                    } catch (error) {
+                        console.error("Error creating dispatch request:", error);
+                        alert("Failed to create request in database.");
+                    } finally {
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            // Handle Export Payroll CSV
+            const btnExportPayroll = document.getElementById('btn-export-payroll');
+            if (btnExportPayroll) {
+                btnExportPayroll.addEventListener('click', () => {
+                    const payrollRows = allJobs.filter(j => j.status === 'Dispatched' || j.status === 'Paid');
+                    if (payrollRows.length === 0) {
+                        alert("No dispatched or paid jobs available to export yet.");
+                        return;
+                    }
+
+                    const escapeCsv = (val) => {
+                        const str = String(val ?? '');
+                        return `"${str.replace(/"/g, '""')}"`;
+                    };
+
+                    const headers = ['Contractor', 'Facility', 'Date', 'Time', 'Sector', 'Hours', 'Hourly Rate ($)', 'Payout Due ($)', 'Status'];
+                    const lines = [headers.map(escapeCsv).join(',')];
+
+                    payrollRows.forEach(job => {
+                        const hours = parseFloat(job.billedHours) || 0;
+                        const rate = parseFloat(job.hourlyRate) || 50;
+                        const total = (hours * rate).toFixed(2);
+                        const payStatus = job.status === 'Paid' ? 'Paid' : 'Unpaid';
+
+                        lines.push([
+                            job.assignedTo || '',
+                            job.facilityName || '',
+                            job.date || '',
+                            job.time || '',
+                            job.sector || '',
+                            hours,
+                            rate.toFixed(2),
+                            total,
+                            payStatus
+                        ].map(escapeCsv).join(','));
+                    });
+
+                    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const today = new Date().toISOString().slice(0, 10);
+                    a.href = url;
+                    a.download = `oci-payroll-${today}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
                 });
             }
         }
@@ -345,10 +472,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             const btnContainer = e.target.parentElement;
                             btnContainer.innerHTML = '<button class="btn-icon"><i class="fa-solid fa-pen"></i></button>';
                             
-                            // Re-load jobs to update bookkeeping if necessary
-                            if (typeof loadJobs === 'function') {
-                                // but loadJobs is locally scoped in setTimeout above.
-                                // We can just reload page or let it be for now since we manipulate DOM anyway.
+                            // Refresh schedule, bookkeeping, and metrics from Firestore
+                            if (typeof window.reloadDashboardJobs === 'function') {
+                                await window.reloadDashboardJobs();
                             }
                         } catch(err) {
                             console.error("Error saving job:", err);
@@ -362,12 +488,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // -- GLOBAL BUTTON ALERTS (Placeholder for backend) --
-    document.querySelectorAll('.btn-primary').forEach(btn => {
-        if (!btn.hasAttribute('onclick') && !btn.closest('td') && !btn.closest('#login-form') && !btn.closest('#add-interpreter-form') && btn.id !== 'btn-add-interpreter') {
-            btn.addEventListener('click', (e) => {
-                e.preventDefault();
-                alert("This feature will be fully functional once the backend database is connected!");
+    // Close modals when clicking the backdrop
+    ['add-interpreter-overlay', 'new-request-overlay'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('click', (e) => {
+                if (e.target === el) el.classList.add('hidden');
             });
         }
     });
