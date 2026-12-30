@@ -223,9 +223,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         createdAt: new Date().toISOString()
                     };
 
+                    const submitBtn = addInterpreterForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.textContent;
                     try {
-                        const submitBtn = addInterpreterForm.querySelector('button[type="submit"]');
                         submitBtn.textContent = 'Saving...';
+                        submitBtn.disabled = true;
                         
                         // Write to Firestore
                         await addDoc(collection(db, "interpreters"), newInterpreter);
@@ -233,13 +235,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         // Reset and close modal
                         addInterpreterForm.reset();
                         addInterpreterOverlay.classList.add('hidden');
-                        submitBtn.textContent = 'Save Interpreter';
                         
                         // Reload the table
-                        loadInterpreters();
+                        await loadInterpreters();
                     } catch (error) {
                         console.error("Error adding interpreter:", error);
-                        alert("Failed to add interpreter to database.");
+                        const detail = error.code ? ` (${error.code})` : '';
+                        alert(`Failed to add interpreter to database${detail}: ${error.message || 'Check Firestore rules.'}`);
+                    } finally {
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
                     }
                 });
             }
@@ -290,7 +295,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         await loadJobs();
                     } catch (error) {
                         console.error("Error creating dispatch request:", error);
-                        alert("Failed to create request in database.");
+                        const detail = error.code ? ` (${error.code})` : '';
+                        alert(`Failed to create request in database${detail}: ${error.message || 'Check Firestore rules.'}`);
                     } finally {
                         submitBtn.textContent = originalText;
                         submitBtn.disabled = false;
